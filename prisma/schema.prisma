@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  tagline     String
+  format      String
+  createdAt   DateTime @default(now())
+  storyboard  Json
+}
+
+model WorkflowPreset {
+  id                String   @id @default(cuid())
+  name              String
+  sourceType        String
+  rawJson           String
+  sections          Json
+  unmappedNodes     Json
+  supportedSections Json
+  notes             Json
+  createdAt         DateTime @default(now())
+}
+
+model ImagePromptAnalysis {
+  id           String   @id @default(cuid())
+  imagePath    String
+  imageName    String
+  promptPack   Json
+  rawResponse  String
+  linkedShotId String?
+  createdAt    DateTime @default(now())
+}
+
+model GenerationJob {
+  id            String   @id @default(cuid())
+  shotId        String
+  storyboardId  String
+  backend       String
+  status        String
+  submittedAt   DateTime @default(now())
+  completedAt   DateTime?
+  providerJobId String?
+  outputIds     Json
+  error         String?
+}
