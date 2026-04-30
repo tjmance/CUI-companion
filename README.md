@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ComfyUI Easy Side Kick
 
-## Getting Started
+Private creator console for running ComfyUI workflows with a storyboard-first UI, mobile-friendly controls, image prompt analysis, and RunPod-backed generation.
 
-First, run the development server:
+## What this app does
+
+- Imports ComfyUI workflow JSON and groups the main controls into creator-friendly sections.
+- Lets you build storyboard shots, run them in order, and lock a winner before advancing.
+- Supports the installed `LTX-2.3: Image to Video` template flow for video generation.
+- Includes an Image Prompting tab to turn uploaded images into editable prompt packs.
+- Works as a private web app on desktop and phone.
+
+## Local development
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create your env file:
+
+```bash
+cp .env.example .env
+```
+
+3. Start the app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The dev server binds to `0.0.0.0`, so devices on your local network can reach it if your firewall allows port `3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Use it on your phone on the same Wi-Fi
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Run the app on your PC with `npm run dev` or `npm run start`.
+2. Find your PC's local IP address, for example `192.168.1.42`.
+3. On your phone, open:
 
-## Learn More
+```text
+http://192.168.1.42:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+4. Log in with your app password from `.env`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+If it does not load, Windows Firewall is usually the thing to open up first.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Production self-hosting
 
-## Deploy on Vercel
+This app is best deployed as a persistent Node or Docker service because it stores:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- app state
+- uploaded source images
+- generated preview assets
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+under `storage/` by default.
+
+### Option A: plain Node server
+
+```bash
+npm install
+npm run build
+npm run start
+```
+
+Recommended environment variables:
+
+```env
+APP_PASSWORD=your-private-password
+APP_SESSION_SECRET=replace-this-with-a-long-random-secret
+APP_STORAGE_ROOT=./storage
+```
+
+Use a reverse proxy like Nginx or Caddy in front of the app if you are exposing it publicly.
+
+### Option B: Docker
+
+Build and run:
+
+```bash
+docker build -t comfyui-side-kick .
+docker run -d \
+  -p 3000:3000 \
+  -e APP_PASSWORD=your-private-password \
+  -e APP_SESSION_SECRET=replace-this-with-a-long-random-secret \
+  -e APP_STORAGE_ROOT=/app/storage \
+  -v $(pwd)/storage:/app/storage \
+  --name comfyui-side-kick \
+  comfyui-side-kick
+```
+
+Or use Compose:
+
+```bash
+docker compose up -d --build
+```
+
+## Health check
+
+The app exposes:
+
+```text
+/api/health
+```
+
+Example:
+
+```text
+http://your-host:3000/api/health
+```
+
+## RunPod / ComfyUI setup
+
+Inside the app Settings tab, configure:
+
+- `RunPod Base URL`
+- `Prompt API Path`: `/prompt`
+- `History API Path`: `/history`
+- `Media API Path`: `/view`
+
+For LTX image-to-video:
+
+1. Import your installed template JSON such as `video_ltx2_3_i2v.json`.
+2. Confirm the Workflow tab shows it as `Installed Template`.
+3. Generate a start image and select a winner.
+4. Run the LTX clip from the Video tab.
+
+## Notes
+
+- The app currently uses filesystem storage, not cloud object storage.
+- It is ideal for a single private user or a tightly controlled small setup.
+- If you want public internet access, add HTTPS and a reverse proxy or tunnel.

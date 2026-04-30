@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { AppState, GeneratedResult, ImagePromptAnalysis, Project, StoryboardShot } from "@/lib/studio-types";
 
-const STORAGE_ROOT = path.join(process.cwd(), "storage");
+const STORAGE_ROOT = path.resolve(process.env.APP_STORAGE_ROOT?.trim() || path.join(process.cwd(), "storage"));
 const STATE_FILE = path.join(STORAGE_ROOT, "app-state.json");
 const ASSET_ROOT = path.join(STORAGE_ROOT, "assets");
 

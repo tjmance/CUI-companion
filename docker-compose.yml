@@ -1,0 +1,13 @@
+services:
+  comfyui-side-kick:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      APP_STORAGE_ROOT: /app/storage
+      APP_PASSWORD: ${APP_PASSWORD:-studio}
+      APP_SESSION_SECRET: ${APP_SESSION_SECRET:-change-me}
+    volumes:
+      - ./storage:/app/storage
+    restart: unless-stopped

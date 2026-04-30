@@ -1,0 +1,8 @@
+.git
+.github
+.next
+node_modules
+npm-debug.log*
+dev-server.log
+dev-server-error.log
+storage
